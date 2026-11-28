@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { type S3Client, PutObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
-import type { StorageEnv } from '../config/env.validation.js';
+import type { S3StorageEnv } from '../config/env.validation.js';
 
 export interface ObjectStorage {
   put(key: string, body: Buffer, contentType: string, cacheControl?: string): Promise<void>;
@@ -23,7 +23,7 @@ export function randomKey(folder: string, extension: string): string {
 export class S3ObjectStorage implements ObjectStorage {
   constructor(
     private readonly client: Sender,
-    private readonly config: Pick<StorageEnv, 'bucket' | 'publicBaseUrl'>,
+    private readonly config: Pick<S3StorageEnv, 'bucket' | 'publicBaseUrl'>,
   ) {}
 
   async put(key: string, body: Buffer, contentType: string, cacheControl = 'public, max-age=31536000, immutable'): Promise<void> {

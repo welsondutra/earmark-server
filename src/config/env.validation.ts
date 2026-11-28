@@ -8,19 +8,30 @@ export interface Env {
   DATABASE_USER: string;
   DATABASE_PASSWORD: string;
   DATABASE_NAME: string;
-  /** Object storage is optional until the first upload. Any S3 compatible provider works. */
+  /** Where audio and covers live. Local disk is served by this process, S3 compatible storage is optional. */
   STORAGE: StorageEnv | null;
 }
 
-export interface StorageEnv {
+export interface LocalStorageEnv {
+  driver: 'local';
+  /** Absolute folder that holds the files. */
+  dir: string;
+  /** Public address of this server, for example the Tailscale Funnel URL, without a trailing slash. */
+  publicBaseUrl: string;
+}
+
+export interface S3StorageEnv {
+  driver: 's3';
   endpoint: string;
   region: string;
   accessKeyId: string;
   secretAccessKey: string;
   bucket: string;
-  /** Public base URL the app uses to download objects, without a trailing slash. */
+  /** Public base URL the app downloads from, without a trailing slash. */
   publicBaseUrl: string;
 }
+
+export type StorageEnv = LocalStorageEnv | S3StorageEnv;
 
 const MIN_ADMIN_TOKEN_LENGTH = 32;
 
@@ -56,27 +67,48 @@ function readSecret(value: unknown, name: string, minLength: number): string {
   return secret;
 }
 
-function readHttpsUrl(value: unknown, name: string): string {
+function isLocalhost(url: string): boolean {
+  return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(url);
+}
+
+/** Public URLs must be https, except for a local development address. */
+function readPublicUrl(value: unknown, name: string): string {
   const url = readString(value, name);
-  if (!/^https:\/\/[^\s/]+/.test(url)) throw new Error(`${name} must be an https URL`);
+  if (!/^https:\/\/[^\s/]+/.test(url) && !isLocalhost(url)) throw new Error(`${name} must be an https URL`);
   return url.replace(/\/+$/, '');
 }
 
-const STORAGE_KEYS = ['S3_ENDPOINT', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'S3_BUCKET', 'PUBLIC_BASE_URL'] as const;
+const S3_KEYS = ['S3_ENDPOINT', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'S3_BUCKET'] as const;
 
-/** All storage settings together, or none at all. A half configured bucket is a mistake worth failing on. */
+function isSet(config: Record<string, unknown>, key: string): boolean {
+  return typeof config[key] === 'string' && config[key] !== '';
+}
+
+/**
+ * Local disk is the default: set STORAGE_DIR and PUBLIC_BASE_URL. S3 settings select an
+ * S3 compatible service instead, all or nothing. Setting both is a mistake worth failing on.
+ */
 function readStorage(config: Record<string, unknown>): StorageEnv | null {
-  const present = STORAGE_KEYS.filter((key) => typeof config[key] === 'string' && config[key] !== '');
-  if (present.length === 0) return null;
-  const missing = STORAGE_KEYS.filter((key) => !present.includes(key));
+  const s3Present = S3_KEYS.filter((key) => isSet(config, key));
+  const local = isSet(config, 'STORAGE_DIR');
+  if (local && s3Present.length > 0) throw new Error('set either STORAGE_DIR or the S3_* settings, not both');
+
+  if (local) {
+    const dir = readString(config.STORAGE_DIR, 'STORAGE_DIR');
+    if (!dir.startsWith('/')) throw new Error('STORAGE_DIR must be an absolute path');
+    return { driver: 'local', dir, publicBaseUrl: readPublicUrl(config.PUBLIC_BASE_URL, 'PUBLIC_BASE_URL') };
+  }
+  if (s3Present.length === 0) return null;
+  const missing = S3_KEYS.filter((key) => !s3Present.includes(key));
   if (missing.length > 0) throw new Error(`storage is partly configured, missing ${missing.join(', ')}`);
   return {
-    endpoint: readHttpsUrl(config.S3_ENDPOINT, 'S3_ENDPOINT'),
+    driver: 's3',
+    endpoint: readPublicUrl(config.S3_ENDPOINT, 'S3_ENDPOINT'),
     region: readString(config.S3_REGION, 'S3_REGION', 'auto'),
     accessKeyId: readString(config.S3_ACCESS_KEY_ID, 'S3_ACCESS_KEY_ID'),
     secretAccessKey: readString(config.S3_SECRET_ACCESS_KEY, 'S3_SECRET_ACCESS_KEY'),
     bucket: readString(config.S3_BUCKET, 'S3_BUCKET'),
-    publicBaseUrl: readHttpsUrl(config.PUBLIC_BASE_URL, 'PUBLIC_BASE_URL'),
+    publicBaseUrl: readPublicUrl(config.PUBLIC_BASE_URL, 'PUBLIC_BASE_URL'),
   };
 }
 

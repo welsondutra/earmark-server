@@ -49,36 +49,52 @@ describe('validateEnv', () => {
     expect(env.CORS_ORIGINS).toEqual(['http://localhost:3001', 'https://admin.example.com']);
   });
 
-  describe('object storage', () => {
-    const storage = {
-      S3_ENDPOINT: 'https://abc.r2.cloudflarestorage.com/',
+  describe('storage', () => {
+    const s3 = {
+      S3_ENDPOINT: 'https://s3.example.com/',
       S3_ACCESS_KEY_ID: 'id',
       S3_SECRET_ACCESS_KEY: 'secret',
       S3_BUCKET: 'earmark-audio',
-      PUBLIC_BASE_URL: 'https://pub-123.r2.dev/',
+      PUBLIC_BASE_URL: 'https://cdn.example.com/',
     };
 
     it('is disabled when nothing is set', () => {
       expect(validateEnv(BASE).STORAGE).toBeNull();
     });
 
-    it('reads a complete configuration and trims trailing slashes', () => {
-      expect(validateEnv({ ...BASE, ...storage }).STORAGE).toEqual({
-        endpoint: 'https://abc.r2.cloudflarestorage.com',
+    it('reads a local disk configuration', () => {
+      const env = validateEnv({ ...BASE, STORAGE_DIR: '/var/lib/earmark', PUBLIC_BASE_URL: 'https://pc.tail1234.ts.net/' });
+      expect(env.STORAGE).toEqual({ driver: 'local', dir: '/var/lib/earmark', publicBaseUrl: 'https://pc.tail1234.ts.net' });
+    });
+
+    it('needs an absolute folder for local storage', () => {
+      expect(() => validateEnv({ ...BASE, STORAGE_DIR: 'media', PUBLIC_BASE_URL: 'https://x.example.com' })).toThrow('absolute');
+    });
+
+    it('accepts a localhost address for development only', () => {
+      const env = validateEnv({ ...BASE, STORAGE_DIR: '/tmp/media', PUBLIC_BASE_URL: 'http://localhost:3100' });
+      expect(env.STORAGE?.publicBaseUrl).toBe('http://localhost:3100');
+      expect(() => validateEnv({ ...BASE, STORAGE_DIR: '/tmp/media', PUBLIC_BASE_URL: 'http://example.com' })).toThrow('https URL');
+    });
+
+    it('reads a complete S3 configuration and trims trailing slashes', () => {
+      expect(validateEnv({ ...BASE, ...s3 }).STORAGE).toEqual({
+        driver: 's3',
+        endpoint: 'https://s3.example.com',
         region: 'auto',
         accessKeyId: 'id',
         secretAccessKey: 'secret',
         bucket: 'earmark-audio',
-        publicBaseUrl: 'https://pub-123.r2.dev',
+        publicBaseUrl: 'https://cdn.example.com',
       });
     });
 
-    it('fails when only part of it is set', () => {
+    it('fails when S3 is only partly set', () => {
       expect(() => validateEnv({ ...BASE, S3_BUCKET: 'x' })).toThrow('partly configured, missing S3_ENDPOINT');
     });
 
-    it('requires https URLs', () => {
-      expect(() => validateEnv({ ...BASE, ...storage, PUBLIC_BASE_URL: 'http://cdn.example.com' })).toThrow('https URL');
+    it('refuses local and S3 settings together', () => {
+      expect(() => validateEnv({ ...BASE, ...s3, STORAGE_DIR: '/tmp/media' })).toThrow('not both');
     });
   });
 });
