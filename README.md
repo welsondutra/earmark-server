@@ -10,7 +10,7 @@ reachable when the server is off.
 
 - NestJS 12 with TypeScript
 - PostgreSQL 16 with TypeORM (source of truth for podcasts and episodes)
-- S3 compatible object storage (Cloudflare R2, Backblaze B2 as a fallback)
+- Any S3 compatible object storage (Backblaze B2, Cloudflare R2 or similar), configured by endpoint, bucket and keys
 - Vitest and oxlint
 
 ## Getting started
@@ -43,7 +43,8 @@ The server binds to `127.0.0.1` by default. Change `HOST` only if you know why.
 - [x] PostgreSQL connection and database health check
 - [x] TypeORM entities and migrations for podcasts and episodes
 - [x] Episode discovery from the output folder (`meta.json` plus `READY`)
-- [ ] Opus encoding and S3 upload
+- [x] Opus encoding and S3 storage layer
+- [ ] Upload of encoded episodes
 - [ ] Static catalog export (index plus monthly shards)
 - [ ] Cover rendering for podcasts and episodes
 - [ ] Scheduled publishing and push notifications by topic
