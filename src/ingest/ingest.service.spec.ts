@@ -59,7 +59,7 @@ describe('IngestService', () => {
     const store = new MemoryStore();
     const outcome = await new IngestService(store).ingest(found());
     expect(outcome.action).toBe('created');
-    expect(store.episodes[0]).toMatchObject({ number: 1, status: 'draft', title: 'A title' });
+    expect(store.episodes[0]).toMatchObject({ number: 1, status: 'draft', title: 'A title', sourceAudioFile: 'episode.mp3' });
     expect([...store.topics.values()][0]).toEqual(['First', 'Second']);
   });
 

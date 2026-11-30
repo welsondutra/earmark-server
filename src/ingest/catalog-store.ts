@@ -21,6 +21,7 @@ export interface EpisodeInput {
   durationSec: number;
   tags: string[];
   sourceDir: string;
+  sourceAudioFile: string;
   sourceSha256: string;
 }
 

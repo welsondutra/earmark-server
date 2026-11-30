@@ -30,6 +30,7 @@ export class IngestService {
       durationSec: meta.durationSec,
       tags: meta.tags,
       sourceDir: found.dir,
+      sourceAudioFile: meta.audioFile,
       sourceSha256: meta.audioSha256,
     };
     const topics = meta.stories.map((story) => ({ title: story.title, sourceUrl: story.sourceUrl }));

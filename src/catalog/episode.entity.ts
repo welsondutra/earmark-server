@@ -48,6 +48,10 @@ export class Episode {
   @Column({ type: 'text' })
   sourceDir!: string;
 
+  /** Name of the finished audio file inside sourceDir. */
+  @Column({ type: 'varchar', length: 255, default: 'episode.mp3' })
+  sourceAudioFile!: string;
+
   /** sha256 of the source mp3, used to notice when the finished file changes. */
   @Column({ type: 'varchar', length: 64 })
   sourceSha256!: string;
