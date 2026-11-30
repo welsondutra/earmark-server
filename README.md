@@ -24,6 +24,14 @@ npm run start:dev
 
 The server binds to `127.0.0.1` by default. Change `HOST` only if you know why.
 
+## Storage
+
+Audio and covers live on local disk (`STORAGE_DIR`) and this server hands them out under
+`/media/<folder>/<random>.<ext>` with HTTP range support, so the app can seek and resume.
+Every file name is 128 random bits, so a URL cannot be guessed. `PUBLIC_BASE_URL` is the
+address the app reaches this machine at. An S3 compatible service can be used instead by
+setting the `S3_*` variables.
+
 ## Scripts
 
 | Script | What it does |
@@ -44,7 +52,8 @@ The server binds to `127.0.0.1` by default. Change `HOST` only if you know why.
 - [x] TypeORM entities and migrations for podcasts and episodes
 - [x] Episode discovery from the output folder (`meta.json` plus `READY`)
 - [x] Opus encoding and S3 storage layer
-- [ ] Upload of encoded episodes
+- [x] Local disk storage served with range requests
+- [ ] Encode and store each ingested episode
 - [ ] Static catalog export (index plus monthly shards)
 - [ ] Cover rendering for podcasts and episodes
 - [ ] Scheduled publishing and push notifications by topic
