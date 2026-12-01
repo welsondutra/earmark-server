@@ -1,7 +1,7 @@
 import { validateEnv } from './env.validation.js';
 
 const TOKEN = 'a'.repeat(32);
-const BASE = { ADMIN_TOKEN: TOKEN, DATABASE_PASSWORD: 'secret' };
+const BASE = { ADMIN_TOKEN: TOKEN, CATALOG_TOKEN: 'c'.repeat(32), DATABASE_PASSWORD: 'secret' };
 
 describe('validateEnv', () => {
   it('applies defaults and binds to loopback', () => {
@@ -11,11 +11,11 @@ describe('validateEnv', () => {
   });
 
   it('requires the admin token', () => {
-    expect(() => validateEnv({ DATABASE_PASSWORD: 'secret' })).toThrow('ADMIN_TOKEN is required');
+    expect(() => validateEnv({ DATABASE_PASSWORD: 'secret', CATALOG_TOKEN: 'c'.repeat(32) })).toThrow('ADMIN_TOKEN is required');
   });
 
   it('requires the database password', () => {
-    expect(() => validateEnv({ ADMIN_TOKEN: TOKEN })).toThrow('DATABASE_PASSWORD is required');
+    expect(() => validateEnv({ ADMIN_TOKEN: TOKEN, CATALOG_TOKEN: 'c'.repeat(32) })).toThrow('DATABASE_PASSWORD is required');
   });
 
   it('defaults the database connection to localhost', () => {
@@ -32,6 +32,12 @@ describe('validateEnv', () => {
 
   it('rejects a short admin token', () => {
     expect(() => validateEnv({ ...BASE, ADMIN_TOKEN: 'short' })).toThrow('at least 32 characters');
+  });
+
+  it('requires a long catalog token made of URL safe characters', () => {
+    expect(() => validateEnv({ ...BASE, CATALOG_TOKEN: undefined })).toThrow('CATALOG_TOKEN is required');
+    expect(() => validateEnv({ ...BASE, CATALOG_TOKEN: 'short' })).toThrow('at least 32 characters');
+    expect(() => validateEnv({ ...BASE, CATALOG_TOKEN: 'a/b'.padEnd(40, 'x') })).toThrow('letters, digits');
   });
 
   it('rejects invalid ports', () => {
