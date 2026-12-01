@@ -53,7 +53,7 @@ setting the `S3_*` variables.
 - [x] Episode discovery from the output folder (`meta.json` plus `READY`)
 - [x] Opus encoding and S3 storage layer
 - [x] Local disk storage served with range requests
-- [ ] Encode and store each ingested episode
+- [x] Encode and store each ingested episode, scheduled for 09:05
 - [ ] Static catalog export (index plus monthly shards)
 - [ ] Cover rendering for podcasts and episodes
 - [ ] Scheduled publishing and push notifications by topic

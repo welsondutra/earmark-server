@@ -1,4 +1,4 @@
-import { ListObjectsV2Command, PutObjectCommand } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, ListObjectsV2Command, PutObjectCommand } from '@aws-sdk/client-s3';
 import { S3ObjectStorage, randomKey } from './object-storage.js';
 
 const config = { bucket: 'earmark-audio', publicBaseUrl: 'https://pub-1.r2.dev' };
@@ -29,6 +29,14 @@ describe('S3ObjectStorage', () => {
       ContentType: 'audio/ogg',
       CacheControl: 'public, max-age=31536000, immutable',
     });
+  });
+
+  it('deletes an object', async () => {
+    const sent: unknown[] = [];
+    const storage = new S3ObjectStorage({ send: async (command: unknown) => void sent.push(command) } as never, config);
+    await storage.remove('audio/a.ogg');
+    expect(sent[0]).toBeInstanceOf(DeleteObjectCommand);
+    expect((sent[0] as DeleteObjectCommand).input).toMatchObject({ Bucket: 'earmark-audio', Key: 'audio/a.ogg' });
   });
 
   it('builds public URLs and encodes each path segment', () => {

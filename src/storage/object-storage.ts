@@ -1,10 +1,11 @@
 import { randomBytes } from 'node:crypto';
-import { type S3Client, PutObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
+import { type S3Client, DeleteObjectCommand, ListObjectsV2Command, PutObjectCommand } from '@aws-sdk/client-s3';
 import type { S3StorageEnv } from '../config/env.validation.js';
 
 export interface ObjectStorage {
   put(key: string, body: Buffer, contentType: string, cacheControl?: string): Promise<void>;
   publicUrl(key: string): string;
+  remove(key: string): Promise<void>;
   /** Total bytes stored under a prefix, used to warn before the free quota is full. */
   usedBytes(prefix?: string): Promise<number>;
 }
@@ -36,6 +37,10 @@ export class S3ObjectStorage implements ObjectStorage {
         CacheControl: cacheControl,
       }),
     );
+  }
+
+  async remove(key: string): Promise<void> {
+    await this.client.send(new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }));
   }
 
   publicUrl(key: string): string {

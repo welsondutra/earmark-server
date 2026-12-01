@@ -14,6 +14,7 @@ const unconfigured: ObjectStorage = {
   publicUrl: () => {
     throw new Error('storage is not configured: set STORAGE_DIR and PUBLIC_BASE_URL');
   },
+  remove: async () => undefined,
   usedBytes: async () => 0,
 };
 
