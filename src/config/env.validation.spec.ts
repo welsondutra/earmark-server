@@ -55,6 +55,12 @@ describe('validateEnv', () => {
     expect(env.CORS_ORIGINS).toEqual(['http://localhost:3001', 'https://admin.example.com']);
   });
 
+  it('treats the Firebase key as optional and wants an absolute path', () => {
+    expect(validateEnv(BASE).FIREBASE_SERVICE_ACCOUNT_FILE).toBeNull();
+    expect(validateEnv({ ...BASE, FIREBASE_SERVICE_ACCOUNT_FILE: '/etc/key.json' }).FIREBASE_SERVICE_ACCOUNT_FILE).toBe('/etc/key.json');
+    expect(() => validateEnv({ ...BASE, FIREBASE_SERVICE_ACCOUNT_FILE: 'key.json' })).toThrow('absolute path');
+  });
+
   describe('storage', () => {
     const s3 = {
       S3_ENDPOINT: 'https://s3.example.com/',

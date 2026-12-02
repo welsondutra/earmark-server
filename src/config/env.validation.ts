@@ -12,6 +12,8 @@ export interface Env {
   DATABASE_NAME: string;
   /** Where audio and covers live. Local disk is served by this process, S3 compatible storage is optional. */
   STORAGE: StorageEnv | null;
+  /** Absolute path of the Firebase service account key. Without it pushes are skipped. */
+  FIREBASE_SERVICE_ACCOUNT_FILE: string | null;
 }
 
 export interface LocalStorageEnv {
@@ -120,6 +122,12 @@ function readCatalogToken(value: unknown): string {
   return token;
 }
 
+function readOptionalAbsolutePath(value: unknown, name: string): string | null {
+  if (value === undefined || value === '') return null;
+  if (typeof value !== 'string' || !value.startsWith('/')) throw new Error(`${name} must be an absolute path`);
+  return value;
+}
+
 export function validateEnv(config: Record<string, unknown>): Env {
   return {
     PORT: readPort(config.PORT, 'PORT', 3100),
@@ -134,5 +142,6 @@ export function validateEnv(config: Record<string, unknown>): Env {
     DATABASE_PASSWORD: readString(config.DATABASE_PASSWORD, 'DATABASE_PASSWORD'),
     DATABASE_NAME: readString(config.DATABASE_NAME, 'DATABASE_NAME', 'earmark'),
     STORAGE: readStorage(config),
+    FIREBASE_SERVICE_ACCOUNT_FILE: readOptionalAbsolutePath(config.FIREBASE_SERVICE_ACCOUNT_FILE, 'FIREBASE_SERVICE_ACCOUNT_FILE'),
   };
 }
