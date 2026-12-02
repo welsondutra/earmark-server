@@ -55,7 +55,7 @@ setting the `S3_*` variables.
 - [x] Local disk storage served with range requests
 - [x] Encode and store each ingested episode, scheduled for 09:05
 - [x] Catalog served as an index plus monthly files under a secret path
-- [ ] Cover rendering for podcasts and episodes
+- [x] Cover rendering for podcasts and episodes
 - [ ] Scheduled publishing and push notifications by topic
 - [ ] Admin API with token auth, rate limiting and audit logging
 - [ ] systemd user units for ingest and publish
