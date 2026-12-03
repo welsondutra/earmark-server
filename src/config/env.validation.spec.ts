@@ -55,6 +55,12 @@ describe('validateEnv', () => {
     expect(env.CORS_ORIGINS).toEqual(['http://localhost:3001', 'https://admin.example.com']);
   });
 
+  it('reads the episodes folder as an optional absolute path', () => {
+    expect(validateEnv(BASE).EPISODES_DIR).toBeNull();
+    expect(validateEnv({ ...BASE, EPISODES_DIR: '/data/output' }).EPISODES_DIR).toBe('/data/output');
+    expect(() => validateEnv({ ...BASE, EPISODES_DIR: 'output' })).toThrow('EPISODES_DIR must be an absolute path');
+  });
+
   it('treats the Firebase key as optional and wants an absolute path', () => {
     expect(validateEnv(BASE).FIREBASE_SERVICE_ACCOUNT_FILE).toBeNull();
     expect(validateEnv({ ...BASE, FIREBASE_SERVICE_ACCOUNT_FILE: '/etc/key.json' }).FIREBASE_SERVICE_ACCOUNT_FILE).toBe('/etc/key.json');

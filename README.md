@@ -58,7 +58,8 @@ setting the `S3_*` variables.
 - [x] Cover rendering for podcasts and episodes
 - [x] Publishing at release time with a notification per show
 - [ ] Admin API with token auth, rate limiting and audit logging
-- [ ] systemd user units for ingest and publish
+- [x] One command that runs a full pass (`npm run pipeline`)
+- [ ] systemd user units for the pass
 
 ## License
 

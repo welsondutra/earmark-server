@@ -12,6 +12,8 @@ export interface Env {
   DATABASE_NAME: string;
   /** Where audio and covers live. Local disk is served by this process, S3 compatible storage is optional. */
   STORAGE: StorageEnv | null;
+  /** Folder the daily episode generator writes into. Needed by the ingest step only. */
+  EPISODES_DIR: string | null;
   /** Absolute path of the Firebase service account key. Without it pushes are skipped. */
   FIREBASE_SERVICE_ACCOUNT_FILE: string | null;
 }
@@ -142,6 +144,7 @@ export function validateEnv(config: Record<string, unknown>): Env {
     DATABASE_PASSWORD: readString(config.DATABASE_PASSWORD, 'DATABASE_PASSWORD'),
     DATABASE_NAME: readString(config.DATABASE_NAME, 'DATABASE_NAME', 'earmark'),
     STORAGE: readStorage(config),
+    EPISODES_DIR: readOptionalAbsolutePath(config.EPISODES_DIR, 'EPISODES_DIR'),
     FIREBASE_SERVICE_ACCOUNT_FILE: readOptionalAbsolutePath(config.FIREBASE_SERVICE_ACCOUNT_FILE, 'FIREBASE_SERVICE_ACCOUNT_FILE'),
   };
 }
