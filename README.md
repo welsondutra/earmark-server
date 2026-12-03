@@ -56,7 +56,7 @@ setting the `S3_*` variables.
 - [x] Encode and store each ingested episode, scheduled for 09:05
 - [x] Catalog served as an index plus monthly files under a secret path
 - [x] Cover rendering for podcasts and episodes
-- [ ] Scheduled publishing and push notifications by topic
+- [x] Publishing at release time with a notification per show
 - [ ] Admin API with token auth, rate limiting and audit logging
 - [ ] systemd user units for ingest and publish
 
