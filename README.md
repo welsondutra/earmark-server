@@ -57,7 +57,7 @@ setting the `S3_*` variables.
 - [x] Catalog served as an index plus monthly files under a secret path
 - [x] Cover rendering for podcasts and episodes
 - [x] Publishing at release time with a notification per show
-- [ ] Admin API with token auth, rate limiting and audit logging
+- [x] Admin API with bearer token auth and rate limiting
 - [x] One command that runs a full pass (`npm run pipeline`)
 - [ ] systemd user units for the pass
 
