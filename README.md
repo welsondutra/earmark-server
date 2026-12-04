@@ -32,6 +32,22 @@ Every file name is 128 random bits, so a URL cannot be guessed. `PUBLIC_BASE_URL
 address the app reaches this machine at. An S3 compatible service can be used instead by
 setting the `S3_*` variables.
 
+## Running it at boot
+
+The server and the pass run as systemd user units, so they start after a reboot without anyone logging in.
+
+```bash
+mkdir -p ~/.config/earmark && cp .env.example ~/.config/earmark/.env
+chmod 600 ~/.config/earmark/.env        # then fill it in
+npm run build
+scripts/install-systemd.sh              # renders the units for this checkout and enables them
+loginctl enable-linger "$USER"          # once, so the units survive logout
+```
+
+`earmark-server.service` serves the catalog, the media files and the admin API. `earmark-pass.timer`
+runs `npm run pipeline` every 10 minutes: it finds finished episodes, encodes them, draws covers and
+releases whatever is due. Use `--dry-run` to render the units without enabling them.
+
 ## Scripts
 
 | Script | What it does |
@@ -59,7 +75,7 @@ setting the `S3_*` variables.
 - [x] Publishing at release time with a notification per show
 - [x] Admin API with bearer token auth and rate limiting
 - [x] One command that runs a full pass (`npm run pipeline`)
-- [ ] systemd user units for the pass
+- [x] systemd user units and an install script
 
 ## License
 

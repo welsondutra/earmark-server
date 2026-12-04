@@ -1,0 +1,18 @@
+[Unit]
+Description=Earmark server (catalog, media and admin API)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@PROJECT_DIR@
+EnvironmentFile=@ENV_FILE@
+ExecStart=@NODE@ dist/main.js
+Restart=always
+RestartSec=5
+# The server only needs to read its own folder, write to the storage folder and reach the network.
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

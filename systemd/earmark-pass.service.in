@@ -1,0 +1,11 @@
+[Unit]
+Description=Earmark pass: find, prepare and release episodes
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=@PROJECT_DIR@
+EnvironmentFile=@ENV_FILE@
+ExecStart=@NODE@ dist/cli.js run
+TimeoutStartSec=30min
+NoNewPrivileges=true
